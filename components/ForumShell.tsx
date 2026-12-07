@@ -1,0 +1,56 @@
+import Link from "next/link";
+
+export function ForumShell({ crumbs, children }: { crumbs: { href?: string; label: string }[]; children: React.ReactNode }) {
+  return (
+    <main className="mx-auto w-full max-w-[1100px] px-3 py-6 sm:px-6">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
+        <div>
+          <p className="font-typewriter text-xs uppercase tracking-[0.35em] text-paper/50">LLC Community Hub</p>
+          <nav className="mt-1 flex flex-wrap items-center gap-2 font-classical text-2xl font-bold text-paper sm:text-3xl" aria-label="Breadcrumb">
+            <Link href="/forum" className="hover:text-accent">Forum</Link>
+            {crumbs.map((c) => (
+              <span key={c.label} className="flex items-center gap-2">
+                <span className="text-paper/30">/</span>
+                {c.href ? <Link href={c.href} className="hover:text-accent">{c.label}</Link> : <span className="text-paper/85">{c.label}</span>}
+              </span>
+            ))}
+          </nav>
+        </div>
+        <p className="max-w-xs font-typewriter text-xs leading-relaxed text-paper/50">
+          Share theories, not solutions. Wrap spoilers like <code className="text-paper/80">||this||</code>.
+        </p>
+      </div>
+      {children}
+    </main>
+  );
+}
+
+/** Renders post text with ||spoiler|| support. */
+export function PostBody({ text }: { text: string }) {
+  const parts = text.split(/(\|\|[\s\S]+?\|\|)/g);
+  return (
+    <div className="whitespace-pre-wrap break-words font-typewriter text-[15px] leading-relaxed">
+      {parts.map((p, i) =>
+        p.startsWith("||") && p.endsWith("||") && p.length > 4 ? (
+          <span key={i} className="spoiler" tabIndex={0} title="Spoiler — hover to reveal">{p.slice(2, -2)}</span>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </div>
+  );
+}
+
+export function Avatar({ name }: { name: string }) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return (
+    <span
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-black/40 font-classical text-lg font-bold text-white shadow"
+      style={{ background: `linear-gradient(135deg, hsl(${h} 45% 38%), hsl(${(h + 40) % 360} 50% 22%))` }}
+      aria-hidden
+    >
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
