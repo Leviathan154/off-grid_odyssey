@@ -16,9 +16,6 @@ export function ForumShell({ crumbs, children }: { crumbs: { href?: string; labe
             ))}
           </nav>
         </div>
-        <p className="max-w-xs font-typewriter text-xs leading-relaxed text-paper/50">
-          Share theories, not solutions. Wrap spoilers like <code className="text-paper/80">||this||</code>.
-        </p>
       </div>
       {children}
     </main>
