@@ -2,6 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { AUTH_EVENT } from "@/components/AccountForms";
+
+type Me = { username: string; isAdmin: boolean } | null;
+
+function AccountLink({ pathname }: { pathname: string }) {
+  const [me, setMe] = useState<Me | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    const load = () =>
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => live && setMe(d.user ?? null))
+        .catch(() => live && setMe(null));
+    load();
+    window.addEventListener(AUTH_EVENT, load);
+    return () => { live = false; window.removeEventListener(AUTH_EVENT, load); };
+  }, []);
+
+  if (me === undefined) return <span className="w-16" aria-hidden />;
+  const base = "shrink-0 rounded-sm border px-2.5 py-1 font-typewriter text-xs uppercase tracking-widest transition";
+  if (!me)
+    return (
+      <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`${base} border-paper/25 text-paper/70 hover:border-paper hover:text-paper`}>
+        Log in
+      </Link>
+    );
+  return (
+    <Link href={`/u/${me.username}`} className={`${base} flex items-center gap-1.5 border-brass/50 text-paper/85 hover:border-brass hover:text-brass`} title="Your profile">
+      <span className="max-w-[9rem] truncate normal-case tracking-normal">{me.username}</span>
+      {me.isAdmin && <span className="rounded-sm bg-brass px-1 text-[9px] text-ink">admin</span>}
+    </Link>
+  );
+}
 
 const TABS = [
   { href: "/", label: "Investigation", match: (p: string) => p === "/" },
@@ -42,6 +76,8 @@ export default function SiteHeader() {
             );
           })}
         </nav>
+
+        <AccountLink pathname={pathname} />
 
         <Link href="/about" aria-label="About Off-Grid Odyssey" className="group flex shrink-0 items-center gap-2.5 text-right">
           <span className="hidden flex-col leading-[0.95] sm:flex">
