@@ -9,7 +9,7 @@ type Rule = {
 // First match wins, so put specific rules above general ones.
 const RULES: Rule[] = [
   {
-    triggers: ["dr ant", "doctor ant"],
+    triggers: ["dr ant", "doctor ant", "docter ant"],
     reply: "*Athena's eyes narrow.* Dr. Ant hired you, yes. But a wise detective asks what a client gains from the hunt.",
   },
   {
