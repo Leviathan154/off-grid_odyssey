@@ -9,20 +9,8 @@ type Rule = {
 // First match wins, so put specific rules above general ones.
 const RULES: Rule[] = [
   {
-    triggers: ["dr ant", "doctor ant", "docter ant"],
-    reply: "*Athena's eyes narrow.* Dr. Ant hired you, yes. But a wise detective asks what a client gains from the hunt.",
-  },
-  {
-    triggers: ["where should i start", "where do i start", "begin", "start"],
-    reply: "Begin where every story begins: at home. Ithaca holds more than it shows. Look a little closer.",
-  },
-  {
-    triggers: ["nudge", "hint", "clue"],
-    reply: "A gentle nudge, then: read what is *not* written as carefully as what is.",
-  },
-  {
-    triggers: ["stuck", "help", "lost"],
-    reply: "Even Odysseus wandered for ten years. Tell the Forum what you have found. Many eyes see further than two.",
+    triggers: ["advanced engineering test"],
+    reply: "*Athena's eyes narrow.* Mr. Stair assigned you this, yes. But a wise detective asks what a client gains from the hunt.",
   },
   // Example of a rule gated on progress:
   // { triggers: ["penelope"], requires: "clue-3", reply: "..." },
