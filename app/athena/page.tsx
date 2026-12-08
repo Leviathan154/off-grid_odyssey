@@ -10,11 +10,11 @@ export default function AthenaPage() {
         <div className="paper relative rounded-sm p-5 shadow-[0_15px_35px_rgba(0,0,0,.5)]">
           <span className="tape -top-3 left-1/2 -translate-x-1/2" />
           <OwlSeal />
-          <h1 className="mt-3 text-center font-classical text-3xl font-black tracking-[0.2em] text-ink">ATHENA</h1>
-          <p className="text-center font-typewriter text-xs uppercase tracking-[0.25em] text-ink/55">Goddess of wisdom · your guide</p>
+          <h1 className="mt-3 text-center font-classical text-3xl font-black tracking-[0.2em] text-ink">O.W.L.</h1>
+          <p className="text-center font-typewriter text-xs uppercase tracking-[0.25em] text-ink/55">Bearer of wisdom · your guide</p>
           <div className="mt-4 space-y-2 border-t border-dashed border-ink/30 pt-4 font-typewriter text-sm leading-relaxed text-ink/85">
-            <p>Athena knows which leads you&apos;ve cracked and which are still open on your board.</p>
-            <p>She offers <strong>hints, never answers</strong> — each time you ask, she nudges a little harder.</p>
+            <p>The owl is here to watch over you.</p>
+            <p>It may be of use to you, <strong>if you know what to say.</strong> </p>
             <p className="text-ink/60">Tip: tell her which clue you&apos;re on and what you&apos;ve already tried.</p>
           </div>
         </div>
