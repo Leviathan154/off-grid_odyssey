@@ -6,7 +6,7 @@ import { ForumShell } from "@/components/ForumShell";
 
 export const metadata: Metadata = { title: "Forum" };
 
-const ICONS: Record<string, string> = { general: "☕", "act-1": "🏛", "act-2": "⛵", theories: "🧵", help: "🦉" };
+const ICONS: Record<string, string> = { general: "☕", "act-1": "🏛", "act-2": "⛵"};
 
 export default async function ForumHome() {
   const [stats, recent] = await Promise.all([getCategoryStats(), getRecentThreads()]);
