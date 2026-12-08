@@ -29,9 +29,9 @@ const RULES: Rule[] = [
 ];
 
 const FALLBACKS = [
-  "*The owl tilts its head.* I do not know that phrase. Try asking me for a nudge.",
-  "Hm. That is not a question I can answer. Ask differently, detective.",
-  "The gods are silent on that matter. Perhaps the Forum knows more.",
+  "*The owl tilts its head.*",
+  "The owl remains motionless",
+  "The owl stares at you blankly",
 ];
 
 const normalize = (s: string) =>
