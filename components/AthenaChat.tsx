@@ -16,6 +16,7 @@ export default function AthenaChat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     try {
@@ -25,7 +26,10 @@ export default function AthenaChat() {
   }, []);
 
   useEffect(() => {
-    if (!busy) localStorage.setItem(STORAGE, JSON.stringify(messages.slice(-40)));
+    if (!busy) {
+      if (messages.length <= 1) localStorage.removeItem(STORAGE);
+      else localStorage.setItem(STORAGE, JSON.stringify(messages.slice(-40)));
+    }
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
@@ -36,9 +40,11 @@ export default function AthenaChat() {
     setMessages([...history, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     try {
       const res = await fetch("/api/athena", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
         body: JSON.stringify({ messages: history.filter((m) => m !== GREETING) }),
       });
       if (!res.ok || !res.body) throw new Error();
@@ -49,13 +55,31 @@ export default function AthenaChat() {
         const { done, value } = await reader.read();
         if (done) break;
         acc += decoder.decode(value, { stream: true });
+        if (ctrl.signal.aborted) return;
         setMessages([...history, { role: "assistant", content: acc }]);
       }
     } catch {
+      if (ctrl.signal.aborted) return;
       setMessages([...history, { role: "assistant", content: "*The owl falls silent.* Something interrupted us — ask me again in a moment." }]);
     } finally {
-      setBusy(false);
+      if (abortRef.current === ctrl) {
+        abortRef.current = null;
+        setBusy(false);
+      }
     }
+  }
+
+  const hasHistory = messages.length > 1;
+
+  function clearChat() {
+    if (!hasHistory) return;
+    if (!confirm("Clear this conversation with Athena? This can't be undone.")) return;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setBusy(false);
+    setInput("");
+    setMessages([GREETING]);
+    localStorage.removeItem(STORAGE);
   }
 
   return (
@@ -63,10 +87,16 @@ export default function AthenaChat() {
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
         <span className="font-typewriter text-xs uppercase tracking-[0.3em] text-paper/55">Secure channel · Olympus</span>
         <button
-          onClick={() => { setMessages([GREETING]); localStorage.removeItem(STORAGE); }}
-          className="font-typewriter text-xs uppercase tracking-widest text-paper/45 hover:text-paper"
+          type="button"
+          onClick={clearChat}
+          disabled={!hasHistory}
+          title="Erase the current chat history"
+          className="flex items-center gap-1.5 rounded-sm border border-paper/20 px-3 py-1 font-typewriter text-xs uppercase tracking-widest text-paper/65 transition hover:border-red-400/70 hover:bg-red-500/10 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-paper/20 disabled:hover:bg-transparent disabled:hover:text-paper/65"
         >
-          New conversation
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+            <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Clear chat
         </button>
       </div>
 

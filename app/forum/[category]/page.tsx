@@ -4,19 +4,20 @@ import { getCategory } from "@/lib/forum";
 import { getThreadsInCategory, timeAgo } from "@/lib/forum-data";
 import { Avatar, ForumShell } from "@/components/ForumShell";
 import { NewThreadForm } from "@/components/ForumForms";
+import { getCurrentUser } from "@/lib/auth";
 
 export default async function CategoryPage({ params }: PageProps<"/forum/[category]">) {
   const { category } = await params;
   const cat = getCategory(category);
   if (!cat) notFound();
-  const threads = await getThreadsInCategory(cat.slug);
+  const [threads, user] = await Promise.all([getThreadsInCategory(cat.slug), getCurrentUser()]);
 
   return (
     <ForumShell crumbs={[{ label: cat.name }]}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="font-typewriter text-paper/65">{cat.blurb}</p>
       </div>
-      <div className="mb-5"><NewThreadForm category={cat.slug} /></div>
+      <div className="mb-5"><NewThreadForm category={cat.slug} username={user?.username} /></div>
       <div className="overflow-hidden rounded-sm border border-white/10">
         <div className="hidden grid-cols-[minmax(0,1fr)_90px_120px] gap-4 bg-black/40 px-4 py-2 font-typewriter text-xs uppercase tracking-widest text-paper/45 sm:grid">
           <span>Topic</span><span className="text-center">Replies</span><span className="text-right">Last post</span>
