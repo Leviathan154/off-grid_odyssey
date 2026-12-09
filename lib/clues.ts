@@ -25,7 +25,7 @@ export type Clue = {
   lon?: number;
 };
 
-/**export const CLUES: Clue[] = [
+export const CLUES: Clue[] = [
   // ───────────── ACT I · ITHACA ─────────────
   { id: "a1-summons", act: 1, order: 1, title: "The Summons", place: "Vathy Harbour", x: 622, y: 488,
     teaser: "An email from a Dr. Ant. A lost set of project files, a hacker group, and a promise of payment. Start with the sender." },
@@ -81,7 +81,7 @@ export type Clue = {
     teaser: "Washed ashore with nothing, he finally tells his story." },
   { id: "a2-homecoming", act: 2, order: 14, title: "Homecoming", place: "Ithaca", lat: 38.37, lon: 20.72,
     teaser: "Odysseus tells you what Project Penelope really was." },
-]; */
+];
 
 export const actClues = (act: Act) => CLUES.filter((c) => c.act === act).sort((a, b) => a.order - b.order);
 export const FINAL_ACT1_CLUE = actClues(1).at(-1)!.id;
