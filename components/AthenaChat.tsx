@@ -6,9 +6,9 @@ type Msg = { role: "user" | "assistant"; content: string };
 
 const GREETING: Msg = {
   role: "assistant",
-  content: "Welcome, detective. I am Athena. I will not hand you the answers — where is the glory in that? — but I can set your feet on the right path. Which lead troubles you?",
+  content: "A mechanical owl is perched upon a tree, staring intently into your eyes",
 };
-const SUGGESTIONS = ["Where should I start?", "I'm stuck on my current lead.", "Give me a gentle nudge.", "Who is Dr. Ant, really?"];
+const SUGGESTIONS = ["Advanced Engineering Test"];
 const STORAGE = "ogo_athena_chat";
 
 export default function AthenaChat() {
