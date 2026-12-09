@@ -25,9 +25,9 @@ export type Clue = {
   lon?: number;
 };
 
-export const CLUES: Clue[] = [
+/**export const CLUES: Clue[] = [
   // ───────────── ACT I · ITHACA ─────────────
- /** { id: "a1-summons", act: 1, order: 1, title: "The Summons", place: "Vathy Harbour", x: 622, y: 488,
+  { id: "a1-summons", act: 1, order: 1, title: "The Summons", place: "Vathy Harbour", x: 622, y: 488,
     teaser: "An email from a Dr. Ant. A lost set of project files, a hacker group, and a promise of payment. Start with the sender." },
   { id: "a1-front", act: 1, order: 2, title: "The Company Front", place: "Vathy · Head Office", x: 700, y: 540,
     teaser: "Ant's signature links to a corporate website. Polished. Ordinary. Read every page — it will matter again." },
