@@ -197,7 +197,6 @@ function ActFace({
       {/* ── Case file sidebar ── */}
       <aside className="paper lined relative self-start rounded-sm p-5 shadow-[0_15px_35px_rgba(0,0,0,.5)]">
         <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-[-2deg]" />
-        <p className="font-typewriter text-xs uppercase tracking-[0.3em] text-ink/60">Progress</p>
         <h2 className="font-classical text-xl font-bold">{act === 1 ? "The Ithaca File" : "The Voyage Log"}</h2>
         <div className="my-3 flex items-center gap-3">
           <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/15">
