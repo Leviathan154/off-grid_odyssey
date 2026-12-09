@@ -10,7 +10,7 @@ type Rule = {
 const RULES: Rule[] = [
   {
     triggers: ["advanced engineering test"],
-    reply: "*Athena's eyes narrow.* Mr. Stair assigned you this, yes. But a wise detective asks what a client gains from the hunt.",
+    reply: "*The owl's eyes narrow.* Mr. Stair assigned you this. I wonder why...",
   },
   // Example of a rule gated on progress:
   // { triggers: ["penelope"], requires: "clue-3", reply: "..." },
