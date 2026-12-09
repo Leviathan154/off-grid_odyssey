@@ -25,7 +25,7 @@ function AccountLink({ pathname }: { pathname: string }) {
   const base = "shrink-0 rounded-sm border px-2.5 py-1 font-typewriter text-xs uppercase tracking-widest transition";
   if (!me)
     return (
-      <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`${base} border-paper/25 text-paper/70 hover:border-paper hover:text-paper`}>
+      <Link href={`/login?next=${encodeURIComponent(pathname)}`} className={`${base} mt-1 border-paper/25 text-paper/70 hover:border-paper hover:text-paper`}>
         Log in
       </Link>
     );
