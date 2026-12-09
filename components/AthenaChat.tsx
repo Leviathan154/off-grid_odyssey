@@ -73,7 +73,7 @@ export default function AthenaChat() {
 
   function clearChat() {
     if (!hasHistory) return;
-    if (!confirm("Clear this conversation with Athena? This can't be undone.")) return;
+    if (!confirm("Clear this conversation with O.W.L.? This can't be undone.")) return;
     abortRef.current?.abort();
     abortRef.current = null;
     setBusy(false);
