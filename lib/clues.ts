@@ -27,7 +27,7 @@ export type Clue = {
 
 export const CLUES: Clue[] = [
   // ───────────── ACT I · ITHACA ─────────────
-  { id: "a1-summons", act: 1, order: 1, title: "The Summons", place: "Vathy Harbour", x: 622, y: 488,
+ /** { id: "a1-summons", act: 1, order: 1, title: "The Summons", place: "Vathy Harbour", x: 622, y: 488,
     teaser: "An email from a Dr. Ant. A lost set of project files, a hacker group, and a promise of payment. Start with the sender." },
   { id: "a1-front", act: 1, order: 2, title: "The Company Front", place: "Vathy · Head Office", x: 700, y: 540,
     teaser: "Ant's signature links to a corporate website. Polished. Ordinary. Read every page — it will matter again." },
@@ -63,7 +63,7 @@ export const CLUES: Clue[] = [
     teaser: "A single watchful eye. To get past it, you may need to be no one at all." },
   { id: "a2-aeolia", act: 2, order: 5, title: "A Bag of Winds", place: "Aeolia", lat: 38.48, lon: 14.95,
     teaser: "A gift that should never have been opened." },
-  { id: "a2-laestrygon", act: 2, order: 6, title: "The Narrow Harbour", place: "Telepylos", lat: 41.39, lon: 9.16,
+  { id: "a2-laestrygon", act: 2, order: 6, title: "The Narrow Harbor", place: "Telepylos", lat: 41.39, lon: 9.16,
     teaser: "Twelve ships entered. One left." },
   { id: "a2-circe", act: 2, order: 7, title: "The Enchantress", place: "Aeaea", lat: 41.23, lon: 13.06,
     teaser: "She turns men into something else. Odysseus stayed a year." },
@@ -81,7 +81,7 @@ export const CLUES: Clue[] = [
     teaser: "Washed ashore with nothing, he finally tells his story." },
   { id: "a2-homecoming", act: 2, order: 14, title: "Homecoming", place: "Ithaca", lat: 38.37, lon: 20.72,
     teaser: "Odysseus tells you what Project Penelope really was." },
-];
+]; */
 
 export const actClues = (act: Act) => CLUES.filter((c) => c.act === act).sort((a, b) => a.order - b.order);
 export const FINAL_ACT1_CLUE = actClues(1).at(-1)!.id;
