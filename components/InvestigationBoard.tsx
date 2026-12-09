@@ -130,7 +130,7 @@ function ActFace({
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       {/* ── The cork board ── */}
       <div className="board-frame cork relative p-4 sm:p-7">
-        <PushpinNote className="left-4 top-3 rotate-[-3deg]" text={act === 1 ? "WHO IS DR. ANT?" : "WHERE IS ODYSSEUS?"} />
+        <PushpinNote className="left-4 top-3 rotate-[-3deg]" text={act === 1 ? "WHAT IS PROJECT PENELOPE?" : "WHERE IS ODYSSEUS?"} />
         <div className="paper relative mx-auto mt-6 rotate-[0.4deg] p-2 shadow-[0_10px_25px_rgba(0,0,0,.5)]" style={{ maxWidth: act === 1 ? 900 : undefined }}>
           <span className="tape -left-6 -top-2 rotate-[-30deg]" />
           <span className="tape -right-6 -top-2 rotate-[30deg]" />
@@ -177,7 +177,7 @@ function ActFace({
                 >
                   <Pin solved={isSolved} />
                   <span className={`pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 font-typewriter text-[10px] shadow transition group-hover:scale-110 group-focus-visible:ring-2 sm:text-xs ${
-                    isSolved ? "paper text-ink" : "bg-accent text-paper"
+                    isSolved ? " text-ink" : "bg-accent text-"
                   }`}>
                     {isSolved ? c.place : "? new lead"}
                   </span>
@@ -189,7 +189,7 @@ function ActFace({
           </div>
         </div>
         <div className="mt-4 flex justify-between px-2 font-hand text-xl text-ink/80">
-          <span className="rotate-[-1deg] rounded-sm bg-[#f7e98e] px-3 py-1 shadow">{act === 1 ? "Follow the paper trail." : "Retrace the voyage."}</span>
+          <span className="rotate-[-1deg] rounded-sm bg-[#f7e98e] px-3 py-1 shadow">{act === 1 ? "FIND THE HACKERS" : "Retrace the voyage."}</span>
           <span className="rotate-[1.5deg] rounded-sm bg-[#cfe8f3] px-3 py-1 shadow">Look a little closer.</span>
         </div>
       </div>
