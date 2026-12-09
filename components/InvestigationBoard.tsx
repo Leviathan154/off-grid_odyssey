@@ -189,7 +189,7 @@ function ActFace({
           </div>
         </div>
         <div className="mt-4 flex justify-between px-2 font-hand text-xl text-ink/80">
-          <span className="rotate-[-1deg] rounded-sm bg-[#f7e98e] px-3 py-1 shadow">{act === 1 ? "FIND THE HACKERS" : "Retrace the voyage."}</span>
+          <span className="rotate-[-1deg] rounded-sm bg-[#f7e98e] px-3 py-1 shadow">{act === 1 ? "find the hackers." : "Retrace the voyage."}</span>
           <span className="rotate-[1.5deg] rounded-sm bg-[#cfe8f3] px-3 py-1 shadow">Look a little closer.</span>
         </div>
       </div>
