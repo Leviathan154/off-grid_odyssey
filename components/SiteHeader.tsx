@@ -30,7 +30,7 @@ function AccountLink({ pathname }: { pathname: string }) {
       </Link>
     );
   return (
-    <Link href={`/u/${me.username}`} className={`${base} flex items-center gap-1.5 border-brass/50 text-paper/85 hover:border-brass hover:text-brass`} title="Your profile">
+   <Link href={`/u/${me.username}`} className={`${base} flex items-center gap-1.5 border-brass/50 text-paper/85 hover:border-brass hover:text-brass`}>
       <span className="max-w-[9rem] truncate normal-case tracking-normal">{me.username}</span>
       {me.isAdmin && <span className="rounded-sm bg-brass px-1 text-[9px] text-ink">admin</span>}
     </Link>
