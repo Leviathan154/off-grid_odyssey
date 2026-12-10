@@ -26,7 +26,7 @@ export default async function CategoryPage({ params }: PageProps<"/forum/[catego
         {threads.map((t, i) => (
           <Link key={t.id} href={`/forum/t/${t.id}`} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 transition hover:bg-white/10 sm:grid-cols-[minmax(0,1fr)_90px_120px] ${i % 2 ? "bg-black/15" : "bg-black/30"}`}>
             <span className="flex min-w-0 items-center gap-3">
-              <Avatar name={t.authorName} />
+              <Avatar name={t.authorName} avatar={t.avatar} />
               <span className="min-w-0">
                 <span className="block truncate font-typewriter text-paper">{t.title}</span>
                 <span className="font-typewriter text-xs text-paper/50">by {t.authorName} · {timeAgo(t.createdAt)}</span>

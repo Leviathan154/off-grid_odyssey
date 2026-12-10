@@ -22,7 +22,7 @@ export default async function ThreadPage({ params }: PageProps<"/forum/t/[id]">)
         {posts.map((p, i) => (
           <article key={p.id} className="flex gap-4 rounded-sm border border-white/10 bg-black/25 p-4">
             <div className="flex w-24 shrink-0 flex-col items-center gap-1 text-center">
-              <Avatar name={p.authorName} />
+              <Avatar name={p.authorName} avatar={p.avatar} />
               {p.userId ? (
                 <Link href={`/u/${p.authorName}`} className="break-all font-typewriter text-xs text-brass hover:underline">{p.authorName}</Link>
               ) : (

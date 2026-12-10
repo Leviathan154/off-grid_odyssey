@@ -198,35 +198,26 @@ function ActFace({
       <aside className="paper lined relative self-start rounded-sm p-5 shadow-[0_15px_35px_rgba(0,0,0,.5)]">
         <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-[-2deg]" />
         <h2 className="font-classical text-xl font-bold">{act === 1 ? "The Ithaca File" : "The Voyage Log"}</h2>
-        <div className="my-3 flex items-center gap-3">
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-ink/15">
-            <div className="h-full bg-string transition-all duration-700" style={{ width: `${(done / clues.length) * 100}%` }} />
-          </div>
-          <span className="font-typewriter text-sm">{done}/{clues.length}</span>
-        </div>
+        <div className="my-3 border-b border-dashed border-ink/30" />
         {locked ? (
           <p className="font-typewriter text-sm leading-relaxed text-ink/80">
             This chart is sealed. Solve the final clue of Act I — <em>The Hackers&apos; Truth</em> — and the sea will open.
           </p>
         ) : (
           <ol className="space-y-1.5 text-sm">
-            {clues.map((c) => {
+            {visible.map((c) => {
               const isSolved = solvedIds.has(c.id);
-              const avail = isSolved || isAvailable(c, solvedIds);
               return (
                 <li key={c.id}>
                   <button
-                    disabled={!avail}
                     onClick={() => onOpen(c)}
-                    className={`flex w-full items-baseline gap-2 text-left ${avail ? "hover:text-string" : "cursor-default"}`}
+                    className="flex w-full items-baseline gap-2 text-left hover:text-string"
                   >
                     <span className="w-5 shrink-0 font-typewriter text-ink/50">{String(c.order).padStart(2, "0")}</span>
                     {isSolved ? (
                       <span className="font-typewriter line-through decoration-string/70 decoration-2">{c.title}</span>
-                    ) : avail ? (
-                      <span className="font-typewriter font-bold text-string">{c.title} ←</span>
                     ) : (
-                      <span className="select-none rounded-sm bg-ink/80 px-1 font-typewriter text-transparent">{"█".repeat(Math.min(14, c.title.length))}</span>
+                      <span className="font-typewriter font-bold text-string">{c.title} ←</span>
                     )}
                   </button>
                 </li>

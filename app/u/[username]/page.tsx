@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getProfile, timeAgo } from "@/lib/forum-data";
 import { getCurrentUser } from "@/lib/auth";
 import { Avatar } from "@/components/ForumShell";
-import { AdminToggle, BioEditor, LogoutButton } from "@/components/AccountForms";
+import { AdminToggle, AvatarPicker, BioEditor, LogoutButton } from "@/components/AccountForms";
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   return { title: decodeURIComponent((await params).username) };
@@ -24,7 +24,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
           <span className="tape -top-3 left-1/2 -translate-x-1/2" />
           <p className="font-typewriter text-[11px] uppercase tracking-[0.3em] text-ink/45">Detective profile</p>
           <div className="mt-3 flex items-center gap-3">
-            <Avatar name={user.username} />
+            <Avatar name={user.username} avatar={user.avatar} size={64} />
             <div className="min-w-0">
               <h1 className="break-all font-classical text-xl font-bold text-ink">{user.username}</h1>
               {user.isAdmin && (
@@ -43,6 +43,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
             ) : (
               !isMe && <p className="font-typewriter text-sm italic text-ink/45">No bio yet.</p>
             )}
+            {isMe && <AvatarPicker initial={user.avatar} username={user.username} />}
             {isMe && <BioEditor initial={user.bio} />}
             {me?.isAdmin && !isMe && <AdminToggle userId={user.id} isAdmin={user.isAdmin} />}
           </div>
