@@ -45,7 +45,6 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
             )}
             {isMe && <AvatarPicker initial={user.avatar} username={user.username} />}
             {isMe && <BioEditor initial={user.bio} />}
-            {me?.isAdmin && !isMe && <AdminToggle userId={user.id} isAdmin={user.isAdmin} />}
           </div>
         </div>
         {isMe && (
