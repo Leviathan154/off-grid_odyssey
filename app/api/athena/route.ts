@@ -18,8 +18,8 @@ const RULES: Rule[] = [
 
 const FALLBACKS = [
   "*The owl tilts its head.*",
-  "The owl remains motionless",
-  "The owl stares at you blankly",
+  "The owl remains motionless.",
+  "The owl stares at you blankly.",
 ];
 
 const normalize = (s: string) =>
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { messages?: { role: string; content: string }[] };
   const last = [...(body.messages ?? [])].reverse().find((m) => m.role === "user");
   if (!last || typeof last.content !== "string" || !last.content.trim()) {
-    return Response.json({ error: "Send a message for Athena." }, { status: 400 });
+    return Response.json({ error: "Send a message for O.W.L." }, { status: 400 });
   }
 
   const input = normalize(last.content.slice(0, 2000));
