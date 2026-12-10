@@ -14,16 +14,19 @@ export async function POST(req: Request) {
     return Response.json({ error: `Passwords must be ${PASSWORD_MIN}–${PASSWORD_MAX} characters.` }, { status: 400 });
   if (await findUserByUsername(username)) return Response.json({ error: "That username is taken." }, { status: 409 });
 
-  // The very first account becomes the founding admin; later admins are promoted from profile pages.
-  const [{ n }] = await db.select({ n: count() }).from(users);
-  const passwordHash = await hashPassword(password);
-  let userId: number;
-  try {
-    const [user] = await db.insert(users).values({ username, passwordHash, isAdmin: n === 0 }).returning({ id: users.id });
-    userId = user.id;
-  } catch {
-    return Response.json({ error: "That username is taken." }, { status: 409 });
-  }
-  await startSession(userId);
-  return Response.json({ username }, { status: 201 });
+  // Only the designated usernames become admins; others must be promoted later.
+const passwordHash = await hashPassword(password);
+const isAdmin = ["Lethe", "Persephone", "Charon"].includes(username);
+
+let userId: number;
+try {
+  const [user] = await db
+    .insert(users)
+    .values({ username, passwordHash, isAdmin })
+    .returning({ id: users.id });
+  userId = user.id;
+} catch {
+  return Response.json({ error: "That username is taken." }, { status: 409 });
 }
+await startSession(userId);
+return Response.json({ username }, { status: 201 });
