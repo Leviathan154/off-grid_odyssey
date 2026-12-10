@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AthenaChat from "@/components/AthenaChat";
 
-export const metadata: Metadata = { title: "O.W.L." };
+export const metadata: Metadata = { title: "Athena" };
 
 export default function AthenaPage() {
   return (
