@@ -19,6 +19,9 @@ const RULES: Rule[] = [
     triggers: ["Everything is Connected", "everything is connected", "Everything is connected"],
     reply: "You're right bro. That stuff... is totally connected.",
   },
+
+  // Example of a rule gated on progress:
+  // { triggers: ["penelope"], requires: "clue-3", reply: "..." },
   
 ];
 
