@@ -15,7 +15,6 @@ export default function AthenaPage() {
           <div className="mt-4 space-y-2 border-t border-dashed border-ink/30 pt-4 font-typewriter text-sm leading-relaxed text-ink/85">
             <p>The owl is here to watch over you.</p>
             <p>It may be of use to you, <strong>if you know what to say.</strong> </p>
-            <p className="text-ink/60">Tip: tell her which clue you&apos;re on and what you&apos;ve already tried.</p>
           </div>
         </div>
       </aside>
