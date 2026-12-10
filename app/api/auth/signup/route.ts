@@ -16,7 +16,7 @@ export async function POST(req: Request) {
 
   // Only the designated usernames become admins; others must be promoted later.
 const passwordHash = await hashPassword(password);
-const isAdmin = [Lethe, Persephone, Charon].includes(username);
+const isAdmin = ["Lethe", "Persephone", "Charon"].includes(username);
 
 let userId: number;
 try {
