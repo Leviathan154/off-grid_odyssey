@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getProfile, timeAgo } from "@/lib/forum-data";
 import { getCurrentUser } from "@/lib/auth";
 import { Avatar } from "@/components/ForumShell";
-import { AdminToggle, AvatarPicker, BioEditor, LogoutButton } from "@/components/AccountForms";
+import { AvatarPicker, BioEditor, LogoutButton } from "@/components/AccountForms";
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
   return { title: decodeURIComponent((await params).username) };
