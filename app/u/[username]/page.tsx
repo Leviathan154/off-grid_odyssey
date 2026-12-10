@@ -49,7 +49,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
         </div>
         {isMe && (
           <div className="mt-4 flex items-center justify-between gap-3">
-            <p className="font-typewriter text-xs text-paper/50">{user.isAdmin ? "You can delete any forum post." : "This is you."}</p>
+            <p className="font-typewriter text-xs text-paper/50">{user.isAdmin ? "You have admin priveleges." : "This is you."}</p>
             <LogoutButton />
           </div>
         )}
