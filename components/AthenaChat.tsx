@@ -129,7 +129,7 @@ export default function AthenaChat() {
       <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2 border-t border-white/10 p-3">
         <input
           value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000} disabled={busy}
-          placeholder="Ask Athena for guidance…"
+          placeholder=""
           className="min-w-0 flex-1 rounded-sm border border-white/15 bg-black/30 px-3 py-2.5 font-typewriter text-paper placeholder:text-paper/35 focus:border-brass focus:outline-none"
         />
         <button disabled={busy || !input.trim()} className="rounded-sm bg-brass px-5 font-typewriter uppercase tracking-widest text-ink transition hover:brightness-110 disabled:opacity-40">
