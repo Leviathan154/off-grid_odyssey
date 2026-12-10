@@ -6,7 +6,7 @@ type Msg = { role: "user" | "assistant"; content: string };
 
 const GREETING: Msg = {
   role: "assistant",
-  content: "A mechanical owl sits perched upon a tree, staring intently into your eyes",
+  content: "A mechanical owl sits perched upon a tree, staring intently into your eyes.",
 };
 const SUGGESTIONS = ["Advanced Engineering Test"];
 const STORAGE = "ogo_athena_chat";
