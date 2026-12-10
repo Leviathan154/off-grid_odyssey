@@ -9,12 +9,17 @@ type Rule = {
 // First match wins, so put specific rules above general ones.
 const RULES: Rule[] = [
   {
+    
     triggers: ["advanced engineering test"],
     reply: "*The owl's eyes narrow.* Mr. Stair assigned you this. I wonder why...",
   
   },
-  // Example of a rule gated on progress:
-  // { triggers: ["penelope"], requires: "clue-3", reply: "..." },
+
+  {
+    triggers: ["Everything is Connected", "everything is connected", "Everything is connected"],
+    reply: "You're right bro. That stuff... is totally connected.",
+  },
+  
 ];
 
 const FALLBACKS = [
