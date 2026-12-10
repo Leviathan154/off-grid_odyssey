@@ -39,7 +39,7 @@ function AccountLink({ pathname }: { pathname: string }) {
 
 const TABS = [
   { href: "/", label: "Investigation", match: (p: string) => p === "/" },
-  { href: "/athena", label: "O.W.L.", match: (p: string) => p.startsWith("/athena") },
+  { href: "/o.w.l.", label: "O.W.L.", match: (p: string) => p.startsWith("/o.w.l.") },
   { href: "/forum", label: "Forum", match: (p: string) => p.startsWith("/forum") },
 ];
 
