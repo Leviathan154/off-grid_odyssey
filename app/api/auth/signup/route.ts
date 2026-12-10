@@ -30,3 +30,4 @@ try {
 }
 await startSession(userId);
 return Response.json({ username }, { status: 201 });
+}
