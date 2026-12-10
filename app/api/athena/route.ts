@@ -11,8 +11,7 @@ const RULES: Rule[] = [
   {
     triggers: ["advanced engineering test"],
     reply: "*The owl's eyes narrow.* Mr. Stair assigned you this. I wonder why...",
-    triggers: ["everything is connected"],
-    reply: "You're right bro.",
+  
   },
   // Example of a rule gated on progress:
   // { triggers: ["penelope"], requires: "clue-3", reply: "..." },
