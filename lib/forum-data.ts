@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import { count, desc, eq, sql } from "drizzle-orm";
+import { count, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { forumPosts, forumThreads, users } from "@/db/schema";
 import type { CurrentUser } from "@/lib/auth";
@@ -18,14 +18,25 @@ export async function getRecentThreads(limit = 8) {
 
 export async function getThreadsInCategory(category: string) {
   await connection();
-  return db.select().from(forumThreads).where(eq(forumThreads.category, category)).orderBy(desc(forumThreads.lastPostAt)).limit(100);
+  return db
+    .select({ ...getTableColumns(forumThreads), avatar: users.avatar })
+    .from(forumThreads)
+    .leftJoin(users, eq(users.id, forumThreads.userId))
+    .where(eq(forumThreads.category, category))
+    .orderBy(desc(forumThreads.lastPostAt))
+    .limit(100);
 }
 
 export async function getThread(id: number) {
   await connection();
   const [thread] = await db.select().from(forumThreads).where(eq(forumThreads.id, id));
   if (!thread) return null;
-  const posts = await db.select().from(forumPosts).where(eq(forumPosts.threadId, id)).orderBy(forumPosts.createdAt, forumPosts.id);
+  const posts = await db
+    .select({ ...getTableColumns(forumPosts), avatar: users.avatar })
+    .from(forumPosts)
+    .leftJoin(users, eq(users.id, forumPosts.userId))
+    .where(eq(forumPosts.threadId, id))
+    .orderBy(forumPosts.createdAt, forumPosts.id);
   return { thread, posts };
 }
 
@@ -50,7 +61,7 @@ export function canDeletePost(
 export async function getProfile(username: string) {
   await connection();
   const [user] = await db
-    .select({ id: users.id, username: users.username, isAdmin: users.isAdmin, bio: users.bio, createdAt: users.createdAt })
+    .select({ id: users.id, username: users.username, isAdmin: users.isAdmin, bio: users.bio, avatar: users.avatar, createdAt: users.createdAt })
     .from(users)
     .where(sql`lower(${users.username}) = ${username.toLowerCase()}`);
   if (!user) return null;

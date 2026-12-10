@@ -10,6 +10,8 @@ export const users = pgTable(
     passwordHash: text("password_hash").notNull(),
     isAdmin: boolean("is_admin").notNull().default(false),
     bio: text().notNull().default(""),
+    /** Preset profile picture id (see lib/avatars.tsx). Empty = coloured initial. */
+    avatar: text().notNull().default(""),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [uniqueIndex("users_username_lower_idx").on(sql`lower(${t.username})`)],

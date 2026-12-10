@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AVATARS } from "@/lib/avatars";
+import { Avatar } from "./ForumShell";
 
 export const AUTH_EVENT = "ogo-auth-change";
 const announce = () => window.dispatchEvent(new Event(AUTH_EVENT));
@@ -101,6 +103,54 @@ export function LogoutButton() {
     >
       {busy ? "Logging out…" : "Log out"}
     </button>
+  );
+}
+
+export function AvatarPicker({ initial, username }: { initial: string; username: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function choose(id: string) {
+    if (busy || id === current) return;
+    const previous = current;
+    setCurrent(id);
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ avatar: id }) });
+    setBusy(false);
+    if (!res.ok) {
+      setCurrent(previous);
+      return setError("Couldn't save that picture. Try again.");
+    }
+    router.refresh();
+  }
+
+  if (!open)
+    return (
+      <button onClick={() => setOpen(true)} className="block font-typewriter text-xs uppercase tracking-widest text-ink/50 hover:text-accent">
+        {current ? "Change picture" : "+ Choose a picture"}
+      </button>
+    );
+
+  return (
+    <div className="space-y-2">
+      <p className="font-typewriter text-xs uppercase tracking-widest text-ink/60">Choose your picture</p>
+      <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Profile picture">
+        <button type="button" role="radio" aria-checked={current === ""} aria-label="Initial only" onClick={() => choose("")} className={`rounded-sm p-0.5 ${current === "" ? "ring-2 ring-accent" : "hover:ring-2 hover:ring-ink/30"}`}>
+          <Avatar name={username} size={44} />
+        </button>
+        {AVATARS.map((a) => (
+          <button key={a.id} type="button" role="radio" aria-checked={current === a.id} aria-label={a.label} title={a.label} onClick={() => choose(a.id)} className={`rounded-sm p-0.5 ${current === a.id ? "ring-2 ring-accent" : "hover:ring-2 hover:ring-ink/30"}`}>
+            <Avatar name={username} avatar={a.id} size={44} />
+          </button>
+        ))}
+      </div>
+      {error && <p className="font-typewriter text-xs text-accent">{error}</p>}
+      <button type="button" onClick={() => setOpen(false)} className="font-typewriter text-xs text-ink/55 hover:text-ink">Done</button>
+    </div>
   );
 }
 

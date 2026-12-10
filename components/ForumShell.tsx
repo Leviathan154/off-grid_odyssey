@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getAvatarPreset } from "@/lib/avatars";
 
 export function ForumShell({ crumbs, children }: { crumbs: { href?: string; label: string }[]; children: React.ReactNode }) {
   return (
@@ -38,13 +39,23 @@ export function PostBody({ text }: { text: string }) {
   );
 }
 
-export function Avatar({ name }: { name: string }) {
+/** A detective's picture: their chosen preset, or a coloured initial until they pick one. */
+export function Avatar({ name, avatar, size = 44 }: { name: string; avatar?: string | null; size?: number }) {
+  const box = { width: size, height: size };
+  const preset = getAvatarPreset(avatar);
+  if (preset) {
+    return (
+      <span className="flex shrink-0 overflow-hidden rounded-sm border border-black/40 shadow" style={{ ...box, background: preset.bg }} role="img" aria-label={`${name}'s picture: ${preset.label}`}>
+        <svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden>{preset.glyph}</svg>
+      </span>
+    );
+  }
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return (
     <span
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-black/40 font-classical text-lg font-bold text-white shadow"
-      style={{ background: `linear-gradient(135deg, hsl(${h} 45% 38%), hsl(${(h + 40) % 360} 50% 22%))` }}
+      className="flex shrink-0 items-center justify-center rounded-sm border border-black/40 font-classical font-bold text-white shadow"
+      style={{ ...box, fontSize: size * 0.4, background: `linear-gradient(135deg, hsl(${h} 45% 38%), hsl(${(h + 40) % 360} 50% 22%))` }}
       aria-hidden
     >
       {name.slice(0, 1).toUpperCase()}
