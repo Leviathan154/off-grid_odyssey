@@ -288,6 +288,15 @@ export const CLUES: ClueNode[] = [
 // ───────────────────────────────────────────────────────────────────────────────
 
 export const OWL_LINES: OwlLine[] = [
+  // Test #2 sits ABOVE test #1 on purpose: "advanced engineering test 2" also contains the
+  // words "advanced engineering test", and the first line that matches (and is unlocked) wins.
+  // Before test #1 has been said, this line is locked, so test #1 answers instead.
+  {
+    id: "owl-aet-2",
+    triggers: ["advanced engineering test 2", "advanced engineering test two"],
+    requires: "owl-aet",
+    reply: "Stair also told you to create physical puzzles... I wonder if that's connected to this website...",
+  },
   {
     id: "owl-aet",
     triggers: ["advanced engineering test"],
@@ -296,7 +305,7 @@ export const OWL_LINES: OwlLine[] = [
   {
     id: "owl-connected",
     triggers: ["everything is connected"],
-    requires: "owl-aet",
+    requires: "owl-aet-2",
     reply: "You're right bro. That stuff... is totally connected.",
   },
 
