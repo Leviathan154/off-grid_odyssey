@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { solves } from "@/db/schema";
 import { normalizeAnswer, type Act, type BoardClue, type BoardState } from "./progress";
@@ -121,6 +121,12 @@ export async function owlReply(solverId: string, message: string): Promise<strin
     if (locked) return locked;
   }
   return OWL_FALLBACKS[Math.floor(Math.random() * OWL_FALLBACKS.length)];
+}
+
+/** Forgets every O.W.L. line this player has earned (board clues are kept). For admins repeating tests. */
+export async function resetOwl(solverId: string): Promise<void> {
+  const ids = OWL_LINES.map((l) => l.id);
+  if (ids.length) await db.delete(solves).where(and(eq(solves.solverId, solverId), inArray(solves.clueId, ids)));
 }
 
 // ── Sanity checks, run when the server starts ─────────────────────────────────
