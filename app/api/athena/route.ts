@@ -1,4 +1,5 @@
-import { owlReply } from "@/lib/progress.server";
+import { getCurrentUser } from "@/lib/auth";
+import { owlReply, resetOwl } from "@/lib/progress.server";
 import { getSolverId } from "@/lib/solver";
 
 /** O.W.L.'s lines, triggers and fallbacks live in lib/story.server.ts. */
@@ -26,4 +27,13 @@ export async function POST(req: Request) {
   return new Response(readable, {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
+}
+
+/** Admin only: forget this browser's earned O.W.L. lines so the conversation can be tested again. */
+export async function DELETE() {
+  const user = await getCurrentUser();
+  if (!user?.isAdmin) return Response.json({ error: "Admins only." }, { status: 403 });
+  const solverId = await getSolverId();
+  if (solverId) await resetOwl(solverId);
+  return Response.json({ ok: true });
 }

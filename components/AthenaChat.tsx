@@ -15,8 +15,18 @@ export default function AthenaChat() {
   const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Only admins see the reset button. The server checks again, so hiding it is just tidiness.
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => setIsAdmin(!!d?.user?.isAdmin))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     try {
@@ -71,9 +81,7 @@ export default function AthenaChat() {
 
   const hasHistory = messages.length > 1;
 
-  function clearChat() {
-    if (!hasHistory) return;
-    if (!confirm("Clear this conversation with O.W.L.? This can't be undone.")) return;
+  function wipeChat() {
     abortRef.current?.abort();
     abortRef.current = null;
     setBusy(false);
@@ -82,22 +90,60 @@ export default function AthenaChat() {
     localStorage.removeItem(STORAGE);
   }
 
+  function clearChat() {
+    if (!hasHistory) return;
+    if (!confirm("Clear this conversation with O.W.L.? This can't be undone.")) return;
+    wipeChat();
+  }
+
+  /** Admin only: clears the chat AND forgets which O.W.L. lines this browser has unlocked. */
+  async function resetProgress() {
+    if (resetting) return;
+    if (!confirm("Reset O.W.L. progress? Every unlocked O.W.L. line is forgotten and the chat is cleared. Board clues are kept.")) return;
+    setResetting(true);
+    try {
+      const res = await fetch("/api/athena", { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      wipeChat();
+    } catch {
+      alert("Couldn't reset O.W.L. progress. Are you still logged in as an admin?");
+    } finally {
+      setResetting(false);
+    }
+  }
+
   return (
     <section className="flex h-[calc(100vh-150px)] min-h-[480px] flex-col overflow-hidden rounded-sm border border-black/50 bg-black/25 shadow-[0_15px_35px_rgba(0,0,0,.5)]">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
         <span className="font-typewriter text-xs uppercase tracking-[0.3em] text-paper/55">Secure channel · Olympus</span>
-        <button
-          type="button"
-          onClick={clearChat}
-          disabled={!hasHistory}
-          title="Erase the current chat history"
-          className="flex items-center gap-1.5 rounded-sm border border-paper/20 px-3 py-1 font-typewriter text-xs uppercase tracking-widest text-paper/65 transition hover:border-red-400/70 hover:bg-red-500/10 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-paper/20 disabled:hover:bg-transparent disabled:hover:text-paper/65"
-        >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-            <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Clear chat
-        </button>
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={resetProgress}
+              disabled={resetting}
+              title="Admin: forget unlocked O.W.L. lines and clear the chat, to test from scratch"
+              className="flex items-center gap-1.5 rounded-sm border border-brass/50 px-3 py-1 font-typewriter text-xs uppercase tracking-widest text-brass/90 transition hover:border-brass hover:bg-brass/10 disabled:cursor-wait disabled:opacity-50"
+            >
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                <path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.5H5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {resetting ? "Resetting…" : "Reset progress"}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={clearChat}
+            disabled={!hasHistory}
+            title="Erase the current chat history"
+            className="flex items-center gap-1.5 rounded-sm border border-paper/20 px-3 py-1 font-typewriter text-xs uppercase tracking-widest text-paper/65 transition hover:border-red-400/70 hover:bg-red-500/10 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-paper/20 disabled:hover:bg-transparent disabled:hover:text-paper/65"
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+              <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Clear chat
+          </button>
+        </div>
       </div>
 
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6" aria-live="polite">
