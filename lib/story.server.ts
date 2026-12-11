@@ -69,6 +69,8 @@ export type ClueNode = MainClue | SecretClue;
  * Something O.W.L. says when the player's message contains one of the trigger phrases.
  * Lines are checked top to bottom, and the first one whose `requires` holds is used, so you
  * can give the same phrase different answers at different points in the story.
+ * Longer trigger phrases win over shorter ones they contain: "advanced engineering test 2"
+ * only triggers the test #2 line, never the "advanced engineering test" line.
  * When a line fires, its id is recorded as earned, so clues and other lines can require it.
  */
 export type OwlLine = {
@@ -288,9 +290,6 @@ export const CLUES: ClueNode[] = [
 // ───────────────────────────────────────────────────────────────────────────────
 
 export const OWL_LINES: OwlLine[] = [
-  // Test #2 sits ABOVE test #1 on purpose: "advanced engineering test 2" also contains the
-  // words "advanced engineering test", and the first line that matches (and is unlocked) wins.
-  // Before test #1 has been said, this line is locked, so test #1 answers instead.
   {
     id: "owl-aet-2",
     triggers: ["advanced engineering test 2", "advanced engineering test two"],

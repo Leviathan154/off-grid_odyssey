@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { solves } from "@/db/schema";
 import { normalizeAnswer, type Act, type BoardClue, type BoardState } from "./progress";
-import { CLUES, OWL_FALLBACKS, OWL_LINES, type ClueNode, type Condition, type MainClue } from "./story.server";
+import { CLUES, OWL_FALLBACKS, OWL_LINES, type ClueNode, type Condition, type MainClue, type OwlLine } from "./story.server";
 
 // ── Graph shape, derived once from the story file ─────────────────────────────
 
@@ -24,7 +24,25 @@ for (const act of [1, 2] as const) {
 const clueRequires = (c: ClueNode): Condition | undefined => (c.secret ? c.requires : c.requires ?? DEFAULT_REQUIRES.get(c.id));
 
 const phrase = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
-const OWL = OWL_LINES.map((l) => ({ ...l, phrases: l.triggers.map(phrase) }));
+/** Every trigger phrase, longest first, with the line it belongs to. */
+const OWL_PHRASES = OWL_LINES.flatMap((line) => line.triggers.map((t) => ({ line, p: phrase(t) }))).sort(
+  (a, b) => b.p.length - a.p.length,
+);
+
+/**
+ * The O.W.L. lines a message triggers, in story-file order. Longer phrases claim their words
+ * first, so "advanced engineering test 2" never also counts as "advanced engineering test".
+ */
+function owlMatches(message: string): OwlLine[] {
+  let input = phrase(message);
+  const hit = new Set<OwlLine>();
+  for (const { line, p } of OWL_PHRASES) {
+    if (!input.includes(p)) continue;
+    hit.add(line);
+    input = input.split(p).join("  "); // consume those words; keep the spaces around them
+  }
+  return OWL_LINES.filter((l) => hit.has(l));
+}
 
 validateStory();
 
@@ -108,8 +126,7 @@ export async function submitAnswer(solverId: string, clueId: string, answer: str
 
 /** O.W.L.'s reply to a message. Records the line as earned the first time it fires. */
 export async function owlReply(solverId: string, message: string): Promise<string> {
-  const input = phrase(message);
-  const matching = OWL.filter((l) => l.phrases.some((p) => input.includes(p)));
+  const matching = owlMatches(message);
   if (matching.length) {
     const earned = await getEarned(solverId);
     const line = matching.find((l) => holds(l.requires, earned));
