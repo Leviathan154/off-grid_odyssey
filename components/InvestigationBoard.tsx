@@ -1,26 +1,28 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { actClues, FINAL_ACT1_CLUE, isAvailable, type Act, type Clue } from "@/lib/clues";
+import type { Act, BoardClue, BoardState } from "@/lib/progress";
 import { ithacaMap, mediterraneanMap, type MapData } from "@/lib/map-data";
 import ClueModal from "./ClueModal";
 
-export type SolvedClue = { clueId: string; reveal: string; solvedAt: string };
+type Point = Pick<BoardClue, "x" | "y" | "lat" | "lon">;
 
-function project(map: MapData, c: Clue): [number, number] {
+function project(map: MapData, c: Point): [number, number] {
   if (c.x !== undefined && c.y !== undefined) return [c.x, c.y];
   const λ = ((c.lon ?? 0) * Math.PI) / 180;
   const φ = ((c.lat ?? 0) * Math.PI) / 180;
   return [map.tx + map.scale * λ, map.ty - map.scale * Math.log(Math.tan(Math.PI / 4 + φ / 2))];
 }
 
-export default function InvestigationBoard({ initialSolved }: { initialSolved: SolvedClue[] }) {
-  const [solved, setSolved] = useState<Map<string, SolvedClue>>(() => new Map(initialSolved.map((s) => [s.clueId, s])));
-  const solvedIds = useMemo(() => new Set(solved.keys()), [solved]);
-  const act2Unlocked = solvedIds.has(FINAL_ACT1_CLUE);
+export default function InvestigationBoard({ initialBoard }: { initialBoard: BoardState }) {
+  const [board, setBoard] = useState(initialBoard);
+  const act2Unlocked = board.act2Unlocked;
   const [act, setAct] = useState<Act>(act2Unlocked ? 2 : 1);
-  const [openClue, setOpenClue] = useState<Clue | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openClue = board.clues.find((c) => c.id === openId) ?? null;
   const [justUnlocked, setJustUnlocked] = useState(false);
+  const act1 = useMemo(() => board.clues.filter((c) => c.act === 1), [board]);
+  const act2 = useMemo(() => board.clues.filter((c) => c.act === 2), [board]);
 
   // The whole site re-themes with the current act.
   useEffect(() => {
@@ -32,11 +34,11 @@ export default function InvestigationBoard({ initialSolved }: { initialSolved: S
   // Ensure a solver cookie exists on first visit.
   useEffect(() => { fetch("/api/progress").catch(() => {}); }, []);
 
-  function onSolved(clue: Clue, reveal: string) {
-    setSolved((prev) => new Map(prev).set(clue.id, { clueId: clue.id, reveal, solvedAt: new Date().toISOString() }));
-    if (clue.id === FINAL_ACT1_CLUE) {
+  function onSolved(next: BoardState) {
+    setBoard(next);
+    if (next.act2Unlocked && !board.act2Unlocked) {
       setJustUnlocked(true);
-      setTimeout(() => { setOpenClue(null); setAct(2); }, 2600);
+      setTimeout(() => { setOpenId(null); setAct(2); }, 2600);
     }
   }
 
@@ -61,11 +63,11 @@ export default function InvestigationBoard({ initialSolved }: { initialSolved: S
       <div className="flip-scene">
         <div className={`flip-card ${act === 2 ? "flipped" : ""}`}>
           <section className="flip-face" inert={act !== 1} aria-hidden={act !== 1}>
-            <ActFace act={1} map={ithacaMap} solved={solved} solvedIds={solvedIds} onOpen={setOpenClue} />
+            <ActFace act={1} map={ithacaMap} clues={act1} onOpen={setOpenId} />
           </section>
           <section className="flip-face back" inert={act !== 2} aria-hidden={act !== 2}>
             <div className={act2Unlocked ? "" : "opacity-80 grayscale"}>
-              <ActFace act={2} map={mediterraneanMap} solved={solved} solvedIds={solvedIds} onOpen={setOpenClue} locked={!act2Unlocked} />
+              <ActFace act={2} map={mediterraneanMap} clues={act2} onOpen={setOpenId} locked={!act2Unlocked} />
             </div>
           </section>
         </div>
@@ -74,9 +76,8 @@ export default function InvestigationBoard({ initialSolved }: { initialSolved: S
       {openClue && (
         <ClueModal
           clue={openClue}
-          solved={solved.get(openClue.id)}
-          finale={openClue.id === FINAL_ACT1_CLUE}
-          onClose={() => setOpenClue(null)}
+          finale={justUnlocked}
+          onClose={() => setOpenId(null)}
           onSolved={onSolved}
         />
       )}
@@ -117,14 +118,16 @@ function LockIcon() {
 }
 
 function ActFace({
-  act, map, solved, solvedIds, onOpen, locked = false,
+  act, map, clues, onOpen, locked = false,
 }: {
-  act: Act; map: MapData; solved: Map<string, SolvedClue>; solvedIds: Set<string>; onOpen: (c: Clue) => void; locked?: boolean;
+  act: Act; map: MapData; clues: BoardClue[]; onOpen: (id: string) => void; locked?: boolean;
 }) {
-  const clues = actClues(act);
-  const done = clues.filter((c) => solvedIds.has(c.id)).length;
-  const visible = locked ? [] : clues.filter((c) => solvedIds.has(c.id) || isAvailable(c, solvedIds));
+  // The server only sends clues this player can see, main chain first in story order.
+  const visible = locked ? [] : clues;
   const pts = visible.map((c) => project(map, c));
+  // The red string runs through the main chain only; secret clues sit off it.
+  const stringPts = visible.filter((c) => !c.secret).map((c) => project(map, c));
+  const latest = visible.filter((c) => c.solvedAt).sort((a, b) => b.solvedAt!.localeCompare(a.solvedAt!))[0];
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -151,9 +154,9 @@ function ActFace({
                   <path d={map.land} fill="#ecdcb6" stroke="#4a3320" strokeWidth="1.3" strokeLinejoin="round" filter={`url(#rough-${act})`} />
                   <path d={map.land} fill={`url(#hatch-${act})`} />
                   <Labels act={act} map={map} />
-                  {pts.length > 1 && (
+                  {stringPts.length > 1 && (
                     <polyline
-                      points={pts.map((p) => p.join(",")).join(" ")}
+                      points={stringPts.map((p) => p.join(",")).join(" ")}
                       fill="none" stroke="var(--string)" strokeWidth="2.4" strokeLinecap="round"
                       className="string-draw drop-shadow-[0_2px_1px_rgba(0,0,0,.35)]"
                       style={{ ["--len" as string]: 4000 }}
@@ -166,11 +169,11 @@ function ActFace({
 
             {!locked && visible.map((c, i) => {
               const [x, y] = pts[i];
-              const isSolved = solvedIds.has(c.id);
+              const isSolved = c.solved;
               return (
                 <button
                   key={c.id}
-                  onClick={() => onOpen(c)}
+                  onClick={() => onOpen(c.id)}
                   className="group absolute -translate-x-1/2 -translate-y-full focus:outline-none"
                   style={{ left: `${(x / map.width) * 100}%`, top: `${(y / map.height) * 100}%` }}
                   aria-label={`${isSolved ? "Solved" : "Open lead"}: ${c.title}, ${c.place}`}
@@ -206,14 +209,14 @@ function ActFace({
         ) : (
           <ol className="space-y-1.5 text-sm">
             {visible.map((c) => {
-              const isSolved = solvedIds.has(c.id);
+              const isSolved = c.solved;
               return (
                 <li key={c.id}>
                   <button
-                    onClick={() => onOpen(c)}
+                    onClick={() => onOpen(c.id)}
                     className="flex w-full items-baseline gap-2 text-left hover:text-string"
                   >
-                    <span className="w-5 shrink-0 font-typewriter text-ink/50">{String(c.order).padStart(2, "0")}</span>
+                    <span className="w-5 shrink-0 font-typewriter text-ink/50">{c.secret ? "✦" : String(c.order).padStart(2, "0")}</span>
                     {isSolved ? (
                       <span className="font-typewriter line-through decoration-string/70 decoration-2">{c.title}</span>
                     ) : (
@@ -225,11 +228,11 @@ function ActFace({
             })}
           </ol>
         )}
-        {!locked && done > 0 && (
+        {!locked && latest && (
           <div className="mt-4 border-t border-dashed border-ink/30 pt-3">
             <p className="font-typewriter text-xs uppercase tracking-[0.25em] text-ink/60">Latest finding</p>
             <p className="mt-1 font-hand text-xl leading-snug">
-              {[...solved.values()].filter((s) => clues.some((c) => c.id === s.clueId)).sort((a, b) => b.solvedAt.localeCompare(a.solvedAt))[0]?.reveal}
+              {latest.reveal}
             </p>
           </div>
         )}
@@ -277,7 +280,7 @@ function Labels({ act, map }: { act: Act; map: MapData }) {
         <text x="830" y="640" textAnchor="middle" fontSize="16" fill="var(--sea-ink)" fontStyle="italic">Ionian Sea</text>
       </g>
     );
-  const at = (lon: number, lat: number) => project(map, { lon, lat } as Clue);
+  const at = (lon: number, lat: number) => project(map, { lon, lat });
   // [label, lon, lat, isLand]
   const L: [string, number, number, boolean?][] = [
     ["Mare Nostrum", 17.2, 34.3], ["Tyrrhenian Sea", 12.0, 39.9], ["Ionian Sea", 18.8, 37.2], ["Aegean", 25.1, 38.6],
