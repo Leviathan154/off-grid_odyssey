@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Clue } from "@/lib/clues";
-import type { SolvedClue } from "./InvestigationBoard";
+import type { BoardClue, BoardState } from "@/lib/progress";
 
 export default function ClueModal({
-  clue, solved, finale, onClose, onSolved,
+  clue, finale, onClose, onSolved,
 }: {
-  clue: Clue; solved?: SolvedClue; finale: boolean; onClose: () => void; onSolved: (c: Clue, reveal: string) => void;
+  clue: BoardClue; finale: boolean; onClose: () => void; onSolved: (board: BoardState) => void;
 }) {
   const [answer, setAnswer] = useState("");
   const [status, setStatus] = useState<"idle" | "checking" | "wrong" | "error">("idle");
@@ -34,7 +33,7 @@ export default function ClueModal({
       });
       const data = await res.json();
       if (!res.ok) { setStatus("error"); setMessage(data.error ?? "Something went wrong."); return; }
-      if (data.correct) { setStatus("idle"); onSolved(clue, data.reveal); }
+      if (data.correct) { setStatus("idle"); onSolved(data.board); }
       else { setStatus("wrong"); setShakeKey((k) => k + 1); }
     } catch {
       setStatus("error"); setMessage("Couldn't reach the case server. Try again.");
@@ -49,15 +48,15 @@ export default function ClueModal({
         <button onClick={onClose} className="absolute right-3 top-2 font-typewriter text-2xl text-ink/50 hover:text-ink" aria-label="Close">×</button>
 
         <p className="font-typewriter text-xs uppercase tracking-[0.3em] text-ink/55">
-          Act {clue.act === 1 ? "I" : "II"} · Lead {String(clue.order).padStart(2, "0")} · {clue.place}
+          Act {clue.act === 1 ? "I" : "II"} · {clue.secret ? "Secret lead" : `Lead ${String(clue.order).padStart(2, "0")}`} · {clue.place}
         </p>
         <h2 id="clue-title" className="mt-1 font-classical text-2xl font-bold text-ink">{clue.title}</h2>
         <p className="mt-3 font-typewriter leading-relaxed text-ink/85">{clue.teaser}</p>
 
-        {solved ? (
+        {clue.solved ? (
           <div className="mt-5 border-t-2 border-dashed border-ink/25 pt-4">
             <span className="stamp stamp-in text-string">Solved</span>
-            <p className="mt-3 font-hand text-2xl leading-snug text-ink">{solved.reveal}</p>
+            <p className="mt-3 font-hand text-2xl leading-snug text-ink">{clue.reveal}</p>
             {finale && (
               <p className="mt-4 font-typewriter text-sm text-string">Act I complete. Unsealing the Mediterranean chart…</p>
             )}
