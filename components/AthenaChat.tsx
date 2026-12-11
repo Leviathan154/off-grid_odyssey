@@ -8,7 +8,7 @@ const GREETING: Msg = {
   role: "assistant",
   content: "A mechanical owl sits perched upon a tree, staring intently into your eyes.",
 };
-const SUGGESTIONS = ["Advanced Engineering Test"];
+const SUGGESTIONS = ["Advanced Engineering Test","Advanced Engineering Test 2","Everything Is Connected"];
 const STORAGE = "ogo_athena_chat";
 
 export default function AthenaChat() {
